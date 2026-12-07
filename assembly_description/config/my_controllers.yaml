@@ -1,0 +1,52 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 20
+    # use_sim_time: true
+
+    diff_cont:
+      type: diff_drive_controller/DiffDriveController
+
+    joint_broad:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    imu_broad:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+
+    offloader_cont:
+      type: velocity_controllers/JointGroupVelocityController
+
+diff_cont:
+  ros__parameters:
+    publish_rate: 20.0
+    base_frame_id: base_footprint     # must match base_link_frame in ekf.yaml
+    odom_frame_id: odom
+
+    left_wheel_names: ['front_left_wheel_joint']
+    right_wheel_names: ['front_right_wheel_joint']
+
+    wheel_separation: 0.2612         # calibrate: skid-steer effective value is usually larger was 0.2612
+    wheel_radius: 0.0496
+
+    use_stamped_vel: false
+    enable_odom_tf: false             # the EKF publishes odom -> base_footprint
+    open_loop: false
+
+    # Non-zero covariances so the EKF weights wheel odom sensibly
+    pose_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 1000.0]
+    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 1000.0]
+
+joint_broad:
+  ros__parameters: {}
+
+imu_broad:
+  ros__parameters:
+    sensor_name: imu_sensor
+    frame_id: imu_link
+    static_covariance_orientation: [0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01]
+    static_covariance_angular_velocity: [0.001, 0.0, 0.0, 0.0, 0.001, 0.0, 0.0, 0.0, 0.001]
+    static_covariance_linear_acceleration: [0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01]
+
+offloader_cont:
+  ros__parameters:
+    joints:
+      - offloader_joint
