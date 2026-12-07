@@ -1,0 +1,26 @@
+    "start": (-0.256, -0.604, 0.0, 0.0, -0.7878, 0.6160),  # yaw -104 deg
+    "Detect the the Type of waste material": (-1.237, 0.286, 0.0, 0.0, 0.6381, 0.7700),  # yaw 79 deg
+    "Red Loading station(Metallic waste material to be loaded here )": (-1.797, 0.310, 0.0, 0.0, 0.6409, 0.7677),  # yaw 80 deg
+    "Green Loading Station (Organic waste material to be loaded here)": (-2.375, 0.452, 0.0, 0.0, 0.6479, 0.7617),  # yaw 81 deg
+    "Blue Loading Station (Plastic waste Material to be Loaded here)": (-1.831, 2.443, 0.0, 0.0, 0.6620, 0.7495),  # yaw 83 deg
+    "Object Detection (Detect which Type of Organic material Dispalyed in the Screen Then Decide to go to the respective Docking station)": (-0.152, -0.544, 0.0, 0.0, -0.7597, 0.6503),  # yaw -99 deg
+    "Guide to Access the Dockng Stations": (-0.915, -0.391, 0.0, 0.0, 0.9924, 0.1228),  # yaw 166 deg
+    "Red Docking Station (Station to be Loaded with Metallic waste material)": (-1.266, 0.181, 0.0, 0.0, 0.6479, 0.7617),  # yaw 81 deg
+    "Green Loading Sation (Station to be Loaded with Organic Waste material)": (-1.795, 0.221, 0.0, 0.0, 0.6352, 0.7723),  # yaw 79 deg
+    "Blue Loading Station (Station to be Loaded with Plastic Waste)": (-2.326, 0.401, 0.0, 0.0, 0.6359, 0.7718),  # yaw 79 deg
+    "Guide for the robot as it navigates Autonomously from the Loading station": (-2.109, 1.260, 0.0, 0.0, 0.6368, 0.7710),  # yaw 79 deg
+    "Guide continued ...": (-1.775, 2.605, 0.0, 0.0, 0.6445, 0.7646),  # yaw 80 deg
+    "Start point of first Ramp as the robot continiesus with its journey": (-1.558, 4.784, 0.0, 0.0, -0.0143, 0.9999),  # yaw -2 deg
+    "Mid point of the Ramp": (-0.370, 4.668, 0.0, 0.0, -0.0163, 0.9999),  # yaw -2 deg
+    "End point of the first ramp": (0.704, 4.545, 0.0, 0.0, -0.7423, 0.6701),  # yaw -96 deg
+    "Point Joining the robot to the second Ramp as it moves": (0.278, 3.892, 0.0, 0.0, 0.9992, 0.0408),  # yaw 175 deg
+    "Beginning of the second ramp": (-0.068, 3.632, 0.0, 0.0, -0.7441, 0.6681),  # yaw -96 deg
+    "Mid point of the second Ramp": (-0.170, 2.918, 0.0, 0.0, -0.7127, 0.7015),  # yaw -91 deg
+    "End of the Second Ramp": (-0.184, 2.255, 0.0, 0.0, -0.7298, 0.6837),  # yaw -94 deg
+    "Guide as the robot moves through to the Offloading Station": (-0.775, 1.973, 0.0, 0.0, 0.9976, 0.0692),  # yaw 172 deg
+    "Guide as the robot Forges On": (-1.366, 1.829, 0.0, 0.0, -0.7702, 0.6378),  # yaw -101 deg
+    "Final Stretch of the Journey for the Robot": (-1.055, 1.394, 0.0, 0.0, -0.0447, 0.9990),  # yaw -5 deg
+    "If the Load is Mettallic offload here": (-0.347, 1.268, 0.0, 0.0, -0.0757, 0.9971),  # yaw -9 deg
+    "Guide to the rest of the ofloading Stations": (-0.432, 0.901, 0.0, 0.0, -0.7765, 0.6301),  # yaw -102 deg
+    "Offload here if the waste is Organic": (0.034, 0.575, 0.0, 0.0, -0.0423, 0.9991),  # yaw -5 deg
+    "Offload here if the waste is Plastic": (-0.640, 0.265, 0.0, 0.0, -0.7369, 0.6760),  # yaw -95 deg
