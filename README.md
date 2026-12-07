@@ -1,26 +1,28 @@
 # 🦾 LIMIT BREAKERS — Robotics Dojo Challenge 2026
 
-**Limit Breakers** built an autonomous waste-sorting robot for the **Robotics Dojo 2026 competition**. The robot maps a plywood gamefield, localises itself, recognises the type of waste it has to deal with, and drives a full mission course on its own: loading stations, ramps, a gate and moving obstacles, then the offload stations.
+**Limit Breakers** built an autonomous waste-sorting robot for the **Robotics Dojo 2026 competition**. The robot maps a plywood gamefield, localises itself, recognises the type of waste it has to handle, and drives the full mission course on its own: loading stations, ramps, a gate and moving obstacles, then the offloading stations.
 
-It is a **ROS 2 Jazzy** system split across three machines that talk over DDS:
+The system runs on **ROS 2 Jazzy** and has three parts:
 
-| Machine | Job |
+| Part | Job |
 |---|---|
-| 🍓 **Raspberry Pi** (on the robot) | Motor control, odometry, lidar, camera, IMU fusion |
-| 💻 **Laptop** (base station) | SLAM, Nav2, waste detection (YOLO), mission behaviour tree |
-| 🔌 **Arduino Uno** (motor brain) | Wheel PID, encoders and MPU6050 IMU over serial |
+| 🍓 **Raspberry Pi** (on the robot) | Motor control, odometry, lidar, camera and sensor fusion |
+| 💻 **Laptop** (base station) | SLAM, Nav2 navigation, waste detection (YOLO) and the mission behaviour tree |
+| 🔌 **Arduino Uno** (motor controller) | Wheel PID, encoders and the MPU6050 IMU, talking to the Pi over USB serial |
+
+The Pi and the laptop exchange ROS 2 messages over the network. ROS 2 does this with **DDS** (Data Distribution Service), a publish/subscribe middleware.
 
 ---
 
-## 🌿 Repository map — one repo, three branches
+## 🌿 Repository map
+
+This repository has three branches:
 
 | Branch | What lives there | Runs on |
 |---|---|---|
-| [`pi`](https://github.com/brumley-tech/breakers-26-stack/tree/pi) (default) | ROS 2 packages for the robot: hardware interface, lidar, camera, launch files | Raspberry Pi |
-| [`breakerpc`](https://github.com/brumley-tech/breakers-26-stack/tree/breakerpc) | Robot description, SLAM and Nav2 config, maps, waypoints, mission script | Laptop |
-| [`ros_bridge_with_imu`](https://github.com/brumley-tech/breakers-26-stack/tree/ros_bridge_with_imu) | Arduino firmware: motor PID, encoders, MPU6050 | Arduino Uno |
-
-Every branch carries this same README, so wherever you land you can see the whole system.
+| [`pi`](https://github.com/brumley-tech/breakers-26-stack/tree/pi) (default) | ROS 2 packages for the robot: hardware interface, lidar, camera and launch files | Raspberry Pi |
+| [`breakerpc`](https://github.com/brumley-tech/breakers-26-stack/tree/breakerpc) | Robot description, SLAM and Nav2 configuration, maps, waypoints and the mission script | Laptop |
+| [`ros_bridge_with_imu`](https://github.com/brumley-tech/breakers-26-stack/tree/ros_bridge_with_imu) | Arduino firmware: motor PID, encoders and MPU6050 driver | Arduino Uno |
 
 ---
 
@@ -28,88 +30,88 @@ Every branch carries this same README, so wherever you land you can see the whol
 
 | Part | Details |
 |---|---|
-| Compute | Raspberry Pi (Ubuntu) on the robot, HP EliteBook laptop (Ubuntu 24.04) as base station |
-| Microcontroller | Arduino Uno R3 over USB serial at **57600 baud** |
-| Drive | 4-wheel skid-steer, 96 mm wheels, 12 V metal-geared DC motors with encoders |
-| Motor drivers | Two L298N modules, one per side, plus an L293D to offload the relays |
-| Sensors | SLLIDAR A1 lidar • MPU6050 IMU (I2C 0x68) • wheel encoders on A0–A3 • Pi camera |
-| Actuators | Camera servo • pump and vacuum relays |
+| Computers | Raspberry Pi running Ubuntu on the robot; HP EliteBook laptop running Ubuntu 24.04 as the base station |
+| Microcontroller | Arduino Uno R3, connected by USB serial at **57600 baud** |
+| Drive | Four-wheel skid-steer base, 96 mm wheels, 12 V metal-geared DC motors with encoders |
+| Motor drivers | Two L298N modules (one per side) and an L293D |
+| Sensors | SLLIDAR A1 lidar, MPU6050 IMU (I2C address 0x68), wheel encoders on A0–A3, camera |
+| Other | Servo, pump relay and vacuum relay |
 
 ---
 
-## 🚀 Node launch summary
+## 🚀 Launch commands
 
-### On the Raspberry Pi — robot side
+### On the Raspberry Pi (robot side)
 
 | # | What | Command |
 |---|---|---|
-| 1️⃣ | Robot core: ros2_control, diff drive, IMU, twist_mux | `ros2 launch assembly_description launch_robot.launch.py` |
+| 1️⃣ | Robot core: ros2_control, diff drive, IMU and twist_mux | `ros2 launch assembly_description launch_robot.launch.py` |
 | 2️⃣ | Lidar | `ros2 launch sllidar_ros2 sllidar_a1_launch.py frame_id:=laser_link` |
 | 3️⃣ | EKF sensor fusion | `ros2 launch assembly_description ekf_launch.py` |
 | 4️⃣ | Camera stream | `ros2 launch robot_launcher robot_stack.launch.py` |
 
-### On the laptop — base station
+### On the laptop (base station)
 
 | # | What | Command |
 |---|---|---|
-| 1️⃣ | Mapping (slam_toolbox) | `ros2 launch slam_toolbox online_async_launch.py slam_params_file:=$HOME/breakers_26_ws/src/assembly_description/config/mapper_params_online_async.yaml use_sim_time:=false` |
+| 1️⃣ | Mapping with slam_toolbox | `ros2 launch slam_toolbox online_async_launch.py slam_params_file:=$HOME/breakers_26_ws/src/assembly_description/config/mapper_params_online_async.yaml use_sim_time:=false` |
 | 2️⃣ | Keyboard teleop | `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/diff_cont/cmd_vel -p stamped:=true` |
 | 3️⃣ | Save a map | `ros2 run nav2_map_server map_saver_cli -f ~/breakers_26_ws/maps/my_map` |
-| 4️⃣ | Localisation + navigation (Nav2) | `ros2 launch nav2_bringup bringup_launch.py map:=$HOME/breakers_26_ws/competition/map_12.yaml.yaml params_file:=$HOME/breakers_26_ws/competition/nav2_params.yaml use_sim_time:=false` |
-| 5️⃣ | Waste detector (YOLO) | `python3 ~/detector_node.py` |
+| 4️⃣ | Localisation and navigation (Nav2) | `ros2 launch nav2_bringup bringup_launch.py map:=$HOME/breakers_26_ws/competition/map_12.yaml.yaml params_file:=$HOME/breakers_26_ws/competition/nav2_params.yaml use_sim_time:=false` |
+| 5️⃣ | Waste detector (YOLO) | `python3 detector_node.py` (run it from the folder that holds the script) |
 | 6️⃣ | Autonomous mission | `python3 mission.py` |
 
 ---
 
 ## 🧭 Sensor fusion
 
-The robot's odometry comes from an **EKF** (`robot_localization`, 20 Hz, 2D mode) on the Pi:
+The robot's odometry comes from an **EKF** (`robot_localization`, 20 Hz, 2D mode) running on the Pi:
 
-- **Wheel odometry** `/diff_cont/odom` supplies forward speed only
-- **IMU** `/imu_broad/imu` supplies yaw rate only
-- Output: `/odometry/filtered`, which Nav2 and slam_toolbox both use
+- **Wheel odometry** (`/diff_cont/odom`) supplies forward speed only.
+- **IMU** (`/imu_broad/imu`) supplies yaw rate only.
+- The output is `/odometry/filtered`, which Nav2 uses.
 
-Skid-steer wheels slip when turning, so we trust the gyro for rotation and the encoders for distance.
+Skid-steer wheels slip when turning, so the gyro is trusted for rotation and the encoders for distance.
 
 ---
 
 ## 🧪 Lessons learned on the real robot
 
-- **Gyro drift fixed.** The MPU6050's Z-axis bias made the map spin. The `diffdrive_arduino` driver now averages 300 stationary samples at start-up and subtracts the bias. A stationary test went from drifting **-74° to about -0.1°** over 70 seconds.
-- **Stop lag traced to firmware.** The PID loop interval was computed as `5000 / PID_RATE` instead of `1000 / PID_RATE`, so the robot reacted five times too slowly. Fixed, and a separate faster deceleration step was added.
-- **In-place spins** stalled under PID, so the firmware has a spin override: when the wheels get opposite commands, it drives at a fixed PWM instead.
+- **Gyro drift.** The MPU6050's Z-axis bias made the estimated heading drift while the robot stood still. We added a bias offset and then a start-up calibration (300 stationary samples) in `diffdrive_arduino`. In a 70-second stationary test the drift fell from about -74° to about -0.1°.
+- **PID timing bug.** The firmware computed the PID interval as `5000 / PID_RATE` instead of `1000 / PID_RATE`, so closed-loop control ran five times too slowly. It is fixed, and a separate, faster deceleration step was added.
+- **In-place spins.** Spins stalled under normal PID control, so the firmware has a spin override that drives at a fixed PWM when the two sides get opposite commands.
 - **Device names.** The Arduino appears as `/dev/ttyACM0` and the lidar as `/dev/ttyUSB0`, but `ros2_control.xacro` expects `/dev/arduino`. Add a udev symlink or edit the `device` parameter.
 
 ---
 
 ## 🗺️ Navigation tuning
 
-Nav2 runs on the laptop with parameters trimmed for a small robot and a small arena:
+Nav2 runs on the laptop with parameters trimmed for a small robot in a small arena:
 
 | Subsystem | Setting | Why |
 |---|---|---|
-| Controller | **MPPI**, differential-drive model, tuned speed and acceleration limits | Smooth motion, handles tight bays |
+| Controller | **MPPI** with a differential-drive model and tuned speed and acceleration limits | Smooth motion and good handling in tight bays |
 | Local costmap | 2 × 2 m rolling window, 0.08 m resolution, obstacle layer only | Light CPU load |
-| Global costmap | Static map + inflation only | Fast planning on a known gamefield |
-| "Thin" inflation | Small robot radius and inflation radius, high cost-scaling | Lets the robot fit through narrow bays |
+| Global costmap | Static map and inflation layer only | Fast planning on a known gamefield |
+| Inflation | Small robot radius and inflation radius with high cost scaling | Lets the robot fit through narrow bays |
 | AMCL | 500–1000 particles, 40 beams | Stable pose without heavy load |
 
 The working parameters are in `competition/nav2_params.yaml` on the `breakerpc` branch.
 
 ---
 
-## 🤖 Autonomy — behaviour-tree mission
+## 🤖 Autonomy: behaviour-tree mission
 
-`mission.py` is a **py_trees** behaviour tree that drives the whole course without a single manual goal. It sends 21 waypoints (picked on the saved map with `pick_waypoints.py`) to Nav2's `navigate_to_pose` action.
+`mission.py` is a **py_trees** behaviour tree that runs the whole course without manual goals. It sends 21 waypoints, picked on the saved map with `pick_waypoints.py`, to Nav2.
 
 | Stage | What happens |
 |---|---|
-| 1️⃣ Start | Robot is placed at the start zone |
-| 2️⃣ Waste detection | Camera + YOLO classify the waste: **metal**, **organic** or **plastic** (`/detections/class`) |
-| 3️⃣ Loading | Drive to the matching bay: 🔴 red = metallic, 🟢 green = organic, 🔵 blue = plastic |
-| 4️⃣ Field | Cross the arena, avoid obstacles the judges place |
-| 5️⃣ Ramps and gate | Climb both ramps, pass the gate when the judges open it |
-| 6️⃣ Offload | Deliver to the matching offload station (1 → 9, 2 → 8, 3 → 7) |
+| 1️⃣ Start | The robot is placed in the start zone. |
+| 2️⃣ Waste detection | The camera and YOLO classify the waste as **metal**, **organic** or **plastic** (`/detections/class`). |
+| 3️⃣ Loading | The robot drives to the matching loading station: 🔴 red = metallic, 🟢 green = organic, 🔵 blue = plastic. |
+| 4️⃣ Field | The robot crosses the arena and avoids the obstacles the judges place. |
+| 5️⃣ Ramps and gate | The robot climbs both ramps and passes the gate once the judges open it. |
+| 6️⃣ Offloading | The robot drives to the matching offloading station (1 → 9, 2 → 8, 3 → 7). |
 
 ---
 
@@ -121,11 +123,11 @@ The robot also runs in **Gazebo Sim** on a model of the gamefield:
 ros2 launch assembly_description sim.launch.py world:=gamefield x:=-2.53 y:=0.52 z:=0.09 yaw:=1
 ```
 
-The full walkthrough (SLAM in simulation, teleop, saving maps) is in [`SIMULATION.md`](https://github.com/brumley-tech/breakers-26-stack/blob/breakerpc/SIMULATION.md) on the `breakerpc` branch. The arena world comes from [roboticsdojo/gazebo_ignition_fortress](https://github.com/roboticsdojo/gazebo_ignition_fortress), which is not copied here.
+The full walkthrough (SLAM in simulation, teleop and saving maps) is in [`SIMULATION.md`](https://github.com/brumley-tech/breakers-26-stack/blob/breakerpc/SIMULATION.md) on the `breakerpc` branch. The arena world comes from [roboticsdojo/gazebo_ignition_fortress](https://github.com/roboticsdojo/gazebo_ignition_fortress), which is not copied here.
 
 ---
 
-## 📁 What's in each branch
+## 📁 Branch contents
 
 ```
 pi/                                  breakerpc/                      ros_bridge_with_imu/
@@ -145,7 +147,7 @@ pi/                                  breakerpc/                      ros_bridge_
 
 ## 🛠️ Setup
 
-### Laptop (Ubuntu 24.04 + ROS 2 Jazzy)
+### Laptop (Ubuntu 24.04 with ROS 2 Jazzy)
 
 ```bash
 sudo apt update
@@ -153,6 +155,7 @@ sudo apt install -y python3-colcon-common-extensions git \
   ros-jazzy-slam-toolbox ros-jazzy-nav2-bringup ros-jazzy-robot-localization \
   ros-jazzy-ros2-control ros-jazzy-ros2-controllers ros-jazzy-twist-mux \
   ros-jazzy-teleop-twist-keyboard ros-jazzy-ros-gz-sim ros-jazzy-py-trees-ros
+pip install ultralytics   # only needed for the waste detector
 git clone -b breakerpc https://github.com/brumley-tech/breakers-26-stack.git ~/breakers_26_ws
 cd ~/breakers_26_ws
 source /opt/ros/jazzy/setup.bash
@@ -173,11 +176,11 @@ source install/setup.bash
 
 ### Arduino
 
-Open `ROSArduinoBridge/ROSArduinoBridge.ino` from the `ros_bridge_with_imu` branch in the Arduino IDE, select the Uno and upload. Keep every file in that folder together.
+Open `ROSArduinoBridge/ROSArduinoBridge.ino` from the `ros_bridge_with_imu` branch in the Arduino IDE, select the Uno and upload. Keep all the files in that folder together.
 
 ### Network
 
-Put this in `~/.bashrc` on both the Pi and the laptop, then reopen the terminal:
+Add this line to `~/.bashrc` on both the Pi and the laptop, then open a new terminal. Both machines must use the same domain ID to see each other's topics.
 
 ```bash
 export ROS_DOMAIN_ID=42
@@ -189,14 +192,14 @@ export ROS_DOMAIN_ID=42
 
 | Who | For |
 |---|---|
-| **Patrick Goebel** | Original [`ros_arduino_bridge`](https://github.com/hbrobotics/ros_arduino_bridge) |
-| **Josh Newans** | ROS Arduino bridge adaptation, `diffdrive_arduino` and `articubot_one` |
+| **Patrick Goebel** | The original [`ros_arduino_bridge`](https://github.com/hbrobotics/ros_arduino_bridge) |
+| **Josh Newans** | The ROS Arduino bridge adaptation, `diffdrive_arduino` and `articubot_one` |
 | **Limit Breakers 2025** | [breakers_ws](https://github.com/Nathan-bot-design/breakers_ws), the base our Arduino bridge and mission tree grew from |
 | **Christian Rauch** | [`camera_ros`](https://github.com/christianrauch/camera_ros), commit `73bc59749f453cd2ddc5dc25f49a1dedf4415f13`, with our patch to `src/ParameterHandler.cpp` in `extras/camera_ros_ParameterHandler.patch` |
-| **Slamtec** | `rplidar_ros` and `sllidar_ros2` lidar drivers |
-| **wjwwood** | `serial` library |
-| **Michelle Fiona** | Gazebo gamefield simulation project (linked, not copied) |
-| **Ultralytics** | YOLO used for waste detection |
+| **Slamtec** | The `rplidar_ros` and `sllidar_ros2` lidar drivers |
+| **wjwwood** | The `serial` library |
+| **Michelle Fiona** | The Gazebo gamefield simulation project (linked, not copied) |
+| **Ultralytics** | The YOLO model framework used for waste detection |
 | **Robotics Dojo** | The competition and its organisers |
 
 **Developers:** the Limit Breakers team, 2026.
