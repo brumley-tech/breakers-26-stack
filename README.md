@@ -1,8 +1,8 @@
 # 🦾 LIMIT BREAKERS — Robotics Dojo Challenge 2026
 
-**Limit Breakers**, a team from Jomo Kenyatta University of Agriculture and Technology (JKUAT), built an autonomous waste-management robot for the **Robotics Dojo 2026 competition**. The robot maps a plywood gamefield, localises itself, recognises the type of waste it has to handle, and drives the full mission course on its own: loading stations, ramps, a gate and moving obstacles, then the offloading stations.
+We are **Limit Breakers**, a team from Jomo Kenyatta University of Agriculture and Technology (JKUAT). We built an autonomous waste-management robot for the **Robotics Dojo 2026 competition**. It maps the plywood gamefield, works out where it is, identifies the waste it has to handle, and drives the whole course by itself: loading stations, ramps, a gate and moving obstacles, then the offloading stations.
 
-The system runs on **ROS 2 Jazzy** and has three parts:
+Everything runs on **ROS 2 Jazzy**, split into three parts:
 
 | Part | Job |
 |---|---|
@@ -10,11 +10,13 @@ The system runs on **ROS 2 Jazzy** and has three parts:
 | 💻 **Laptop** (base station) | SLAM, Nav2 navigation, waste detection (YOLO11n) and the mission behaviour tree |
 | 🔌 **Arduino Uno** (motor controller) | Wheel PID, encoders and the MPU6050 IMU, talking to the Pi over USB serial |
 
-The Pi and the laptop exchange ROS 2 messages over the network. ROS 2 does this with **DDS** (Data Distribution Service), a publish/subscribe middleware.
+The Pi and the laptop talk over the network using ROS 2, which relies on **DDS** (Data Distribution Service), a publish/subscribe middleware.
 
 ---
 
 ## 📸 The robot
+
+![Our robot's CAD model rotating](images/robot-3d.gif)
 
 <table>
   <tr>
@@ -101,22 +103,22 @@ The robot's odometry comes from an **EKF** (`robot_localization`, 20 Hz, 2D mode
 - **IMU** (`/imu_broad/imu`) supplies yaw rate only.
 - The output is `/odometry/filtered`, which Nav2 uses.
 
-Skid-steer wheels slip when turning, so the gyro is trusted for rotation and the encoders for distance.
+Our wheels slip when the robot turns, so we trust the gyro for rotation and the encoders for distance.
 
 ---
 
-## 🧪 Lessons learned on the real robot
+## 🧪 Problems we ran into
 
 - **Gyro drift.** The MPU6050's Z-axis bias made the estimated heading drift while the robot stood still. We added a bias offset and then a start-up calibration (300 stationary samples) in `diffdrive_arduino`. In a 70-second stationary test the drift fell from about -74° to about -0.1°.
-- **PID timing bug.** The firmware computed the PID interval as `5000 / PID_RATE` instead of `1000 / PID_RATE`, so closed-loop control ran five times too slowly. It is fixed, and a separate, faster deceleration step was added.
-- **In-place spins.** Spins stalled under normal PID control, so the firmware has a spin override that drives at a fixed PWM when the two sides get opposite commands.
+- **PID timing bug.** The firmware computed the PID interval as `5000 / PID_RATE` instead of `1000 / PID_RATE`, so closed-loop control ran five times too slowly. We fixed it and added a separate, faster deceleration step.
+- **In-place spins.** Spins stalled under normal PID control, so we added a firmware override that drives at a fixed PWM when the two sides get opposite commands.
 - **Device names.** The Arduino appears as `/dev/ttyACM0` and the lidar as `/dev/ttyUSB0`, but `ros2_control.xacro` expects `/dev/arduino`. Add a udev symlink or edit the `device` parameter.
 
 ---
 
 ## 🗺️ Navigation tuning
 
-Nav2 runs on the laptop with parameters trimmed for a small robot in a small arena:
+We run Nav2 on the laptop, with settings trimmed for a small robot in a small arena:
 
 | Subsystem | Setting | Why |
 |---|---|---|
@@ -132,7 +134,7 @@ The working parameters are in `competition/nav2_params.yaml` on the `breakerpc` 
 
 ## 🤖 Autonomy: behaviour-tree mission
 
-`mission.py` is a **py_trees** behaviour tree that runs the whole course without manual goals. It sends 21 waypoints, picked on the saved map with `pick_waypoints.py`, to Nav2.
+`mission.py` runs the whole course, so nobody has to click goals. It is a **py_trees** behaviour tree that sends Nav2 21 waypoints, which we picked on the saved map with `pick_waypoints.py`.
 
 | Stage | What happens |
 |---|---|
