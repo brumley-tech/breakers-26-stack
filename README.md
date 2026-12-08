@@ -34,6 +34,8 @@ The Pi and the laptop exchange ROS 2 messages over the network. ROS 2 does this 
 
 The full CAD assembly is available as a STEP file: [ASSEMBLY_V7.stp](https://github.com/brumley-tech/breakers-26-stack/blob/breakerpc/cad/ASSEMBLY_V7.stp) (16 MB, on the `breakerpc` branch). It opens in Fusion, Inventor, FreeCAD and most other CAD tools.
 
+**Interactive 3D view:** open [ASSEMBLY_V7.stl](https://github.com/brumley-tech/breakers-26-stack/blob/breakerpc/cad/ASSEMBLY_V7.stl) on GitHub to rotate and zoom the robot in your browser.
+
 ### 📋 Competition poster
 
 <img src="images/poster.jpg" width="500">
