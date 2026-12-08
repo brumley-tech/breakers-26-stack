@@ -1,6 +1,23 @@
 # 🦾 LIMIT BREAKERS — Robotics Dojo Challenge 2026
 
-We are **Limit Breakers**, a team from Jomo Kenyatta University of Agriculture and Technology (JKUAT). We built an autonomous waste-management robot for the **Robotics Dojo 2026 competition**. It maps the plywood gamefield, works out where it is, identifies the waste it has to handle, and drives the whole course by itself: loading stations, ramps, a gate and moving obstacles, then the offloading stations.
+<p align="center">
+  <img src="https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros&logoColor=white" alt="ROS 2 Jazzy">
+  <img src="https://img.shields.io/badge/Ubuntu-24.04-E95420?logo=ubuntu&logoColor=white" alt="Ubuntu 24.04">
+  <img src="https://img.shields.io/badge/Raspberry_Pi-4-A22846?logo=raspberrypi&logoColor=white" alt="Raspberry Pi 4">
+  <img src="https://img.shields.io/badge/Arduino-Uno-00878F?logo=arduino&logoColor=white" alt="Arduino Uno">
+  <img src="https://img.shields.io/badge/YOLO-11n-5B4BDB" alt="YOLO11n">
+</p>
+
+<p align="center">
+  <a href="#-the-robot">📸 The robot</a> •
+  <a href="#-hardware">🔧 Hardware</a> •
+  <a href="#-launch-commands">🚀 Launch</a> •
+  <a href="#-problems-we-ran-into">🧪 Problems we ran into</a>
+</p>
+
+We are the **Limit Breakers** from Jomo Kenyatta University of Agriculture and Technology (JKUAT). We built an autonomous waste-management robot for the **Robotics Dojo 2026 competition**.
+
+It maps the plywood gamefield and works out where it is. It identifies the waste it has to handle and then drives the whole course by itself: loading stations, ramps, a gate and moving obstacles before finishing at the offloading stations.
 
 Everything runs on **ROS 2 Jazzy**, split into three parts:
 
@@ -10,13 +27,15 @@ Everything runs on **ROS 2 Jazzy**, split into three parts:
 | 💻 **Laptop** (base station) | SLAM, Nav2 navigation, waste detection (YOLO11n) and the mission behaviour tree |
 | 🔌 **Arduino Uno** (motor controller) | Wheel PID, encoders and the MPU6050 IMU, talking to the Pi over USB serial |
 
-The Pi and the laptop talk over the network using ROS 2, which relies on **DDS** (Data Distribution Service), a publish/subscribe middleware.
+The Pi and the laptop talk to each other over the network through ROS 2 and its **DDS** (Data Distribution Service) middleware.
 
 ---
 
 ## 📸 The robot
 
-![Our robot's CAD model rotating](images/robot-3d.gif)
+<p align="center">
+  <img src="images/robot-3d.gif" width="600" alt="Our robot's CAD model rotating">
+</p>
 
 <table>
   <tr>
@@ -103,7 +122,7 @@ The robot's odometry comes from an **EKF** (`robot_localization`, 20 Hz, 2D mode
 - **IMU** (`/imu_broad/imu`) supplies yaw rate only.
 - The output is `/odometry/filtered`, which Nav2 uses.
 
-Our wheels slip when the robot turns, so we trust the gyro for rotation and the encoders for distance.
+Our wheels slip when the robot turns so we trust the gyro for rotation and the encoders for distance.
 
 ---
 
@@ -111,14 +130,14 @@ Our wheels slip when the robot turns, so we trust the gyro for rotation and the 
 
 - **Gyro drift.** The MPU6050's Z-axis bias made the estimated heading drift while the robot stood still. We added a bias offset and then a start-up calibration (300 stationary samples) in `diffdrive_arduino`. In a 70-second stationary test the drift fell from about -74° to about -0.1°.
 - **PID timing bug.** The firmware computed the PID interval as `5000 / PID_RATE` instead of `1000 / PID_RATE`, so closed-loop control ran five times too slowly. We fixed it and added a separate, faster deceleration step.
-- **In-place spins.** Spins stalled under normal PID control, so we added a firmware override that drives at a fixed PWM when the two sides get opposite commands.
+- **In-place spins.** Spins stalled under normal PID control so we added a firmware override that drives at a fixed PWM when the two sides get opposite commands.
 - **Device names.** The Arduino appears as `/dev/ttyACM0` and the lidar as `/dev/ttyUSB0`, but `ros2_control.xacro` expects `/dev/arduino`. Add a udev symlink or edit the `device` parameter.
 
 ---
 
 ## 🗺️ Navigation tuning
 
-We run Nav2 on the laptop, with settings trimmed for a small robot in a small arena:
+We run Nav2 on the laptop with settings trimmed for a small robot in a small arena:
 
 | Subsystem | Setting | Why |
 |---|---|---|
@@ -134,7 +153,7 @@ The working parameters are in `competition/nav2_params.yaml` on the `breakerpc` 
 
 ## 🤖 Autonomy: behaviour-tree mission
 
-`mission.py` runs the whole course, so nobody has to click goals. It is a **py_trees** behaviour tree that sends Nav2 21 waypoints, which we picked on the saved map with `pick_waypoints.py`.
+`mission.py` runs the whole course so nobody has to click goals. It is a **py_trees** behaviour tree that sends Nav2 21 waypoints that we picked on the saved map with `pick_waypoints.py`.
 
 | Stage | What happens |
 |---|---|
