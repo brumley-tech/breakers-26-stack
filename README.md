@@ -1,16 +1,42 @@
 # 🦾 LIMIT BREAKERS — Robotics Dojo Challenge 2026
 
-**Limit Breakers** built an autonomous waste-sorting robot for the **Robotics Dojo 2026 competition**. The robot maps a plywood gamefield, localises itself, recognises the type of waste it has to handle, and drives the full mission course on its own: loading stations, ramps, a gate and moving obstacles, then the offloading stations.
+**Limit Breakers**, a team from Jomo Kenyatta University of Agriculture and Technology (JKUAT), built an autonomous waste-management robot for the **Robotics Dojo 2026 competition**. The robot maps a plywood gamefield, localises itself, recognises the type of waste it has to handle, and drives the full mission course on its own: loading stations, ramps, a gate and moving obstacles, then the offloading stations.
 
 The system runs on **ROS 2 Jazzy** and has three parts:
 
 | Part | Job |
 |---|---|
 | 🍓 **Raspberry Pi** (on the robot) | Motor control, odometry, lidar, camera and sensor fusion |
-| 💻 **Laptop** (base station) | SLAM, Nav2 navigation, waste detection (YOLO) and the mission behaviour tree |
+| 💻 **Laptop** (base station) | SLAM, Nav2 navigation, waste detection (YOLO11n) and the mission behaviour tree |
 | 🔌 **Arduino Uno** (motor controller) | Wheel PID, encoders and the MPU6050 IMU, talking to the Pi over USB serial |
 
 The Pi and the laptop exchange ROS 2 messages over the network. ROS 2 does this with **DDS** (Data Distribution Service), a publish/subscribe middleware.
+
+---
+
+## 📸 The robot
+
+<table>
+  <tr>
+    <td align="center"><img src="images/robot-on-table.jpg" width="420"><br><sub>The finished robot</sub></td>
+    <td align="center"><img src="images/robot-in-arena.jpg" width="260"><br><sub>On the competition gamefield</sub></td>
+  </tr>
+</table>
+
+### 🧊 CAD model
+
+<table>
+  <tr>
+    <td align="center"><img src="images/cad-assembly-1.jpg" width="420"><br><sub>CAD assembly, view 1</sub></td>
+    <td align="center"><img src="images/cad-assembly-2.jpg" width="420"><br><sub>CAD assembly, view 2</sub></td>
+  </tr>
+</table>
+
+The full CAD assembly is available as a STEP file: [ASSEMBLY_V7.stp](https://github.com/brumley-tech/breakers-26-stack/blob/breakerpc/cad/ASSEMBLY_V7.stp) (16 MB, on the `breakerpc` branch). It opens in Fusion, Inventor, FreeCAD and most other CAD tools.
+
+### 📋 Competition poster
+
+<img src="images/poster.jpg" width="500">
 
 ---
 
@@ -22,7 +48,7 @@ This repository has three branches:
 |---|---|---|
 | [`pi`](https://github.com/brumley-tech/breakers-26-stack/tree/pi) (default) | ROS 2 packages for the robot: hardware interface, lidar, camera and launch files | Raspberry Pi |
 | [`breakerpc`](https://github.com/brumley-tech/breakers-26-stack/tree/breakerpc) | Robot description, SLAM and Nav2 configuration, maps, waypoints and the mission script | Laptop |
-| [`ros_bridge_with_imu`](https://github.com/brumley-tech/breakers-26-stack/tree/ros_bridge_with_imu) | Arduino firmware: motor PID, encoders and MPU6050 driver | Arduino Uno |
+| [`ros_arduino_bridge_with_imu`](https://github.com/brumley-tech/breakers-26-stack/tree/ros_arduino_bridge_with_imu) | Arduino firmware: motor PID, encoders and MPU6050 driver | Arduino Uno |
 
 ---
 
@@ -30,11 +56,13 @@ This repository has three branches:
 
 | Part | Details |
 |---|---|
-| Computers | Raspberry Pi running Ubuntu on the robot; HP EliteBook laptop running Ubuntu 24.04 as the base station |
+| Computers | Raspberry Pi 4 running Ubuntu 24.04 on the robot; HP EliteBook laptop running Ubuntu 24.04 as the base station |
 | Microcontroller | Arduino Uno R3, connected by USB serial at **57600 baud** |
 | Drive | Four-wheel skid-steer base, 96 mm wheels, 12 V metal-geared DC motors with encoders |
 | Motor drivers | Two L298N modules (one per side) and an L293D |
 | Sensors | SLLIDAR A1 lidar, MPU6050 IMU (I2C address 0x68), wheel encoders on A0–A3, camera |
+| Power | Li-Po cells and a 10,000 mAh power bank |
+| Size | 29 × 28 × 25 cm |
 | Other | Servo, pump relay and vacuum relay |
 
 ---
@@ -58,7 +86,7 @@ This repository has three branches:
 | 2️⃣ | Keyboard teleop | `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/diff_cont/cmd_vel -p stamped:=true` |
 | 3️⃣ | Save a map | `ros2 run nav2_map_server map_saver_cli -f ~/breakers_26_ws/maps/my_map` |
 | 4️⃣ | Localisation and navigation (Nav2) | `ros2 launch nav2_bringup bringup_launch.py map:=$HOME/breakers_26_ws/competition/map_12.yaml.yaml params_file:=$HOME/breakers_26_ws/competition/nav2_params.yaml use_sim_time:=false` |
-| 5️⃣ | Waste detector (YOLO) | `python3 detector_node.py` (run it from the folder that holds the script) |
+| 5️⃣ | Waste detector (YOLO11n) | `python3 detector_node.py` (run it from the folder that holds the script) |
 | 6️⃣ | Autonomous mission | `python3 mission.py` |
 
 ---
@@ -107,7 +135,7 @@ The working parameters are in `competition/nav2_params.yaml` on the `breakerpc` 
 | Stage | What happens |
 |---|---|
 | 1️⃣ Start | The robot is placed in the start zone. |
-| 2️⃣ Waste detection | The camera and YOLO classify the waste as **metal**, **organic** or **plastic** (`/detections/class`). |
+| 2️⃣ Waste detection | The camera and a YOLO11n model classify the waste as **metal**, **organic** or **plastic** (`/detections/class`). |
 | 3️⃣ Loading | The robot drives to the matching loading station: 🔴 red = metallic, 🟢 green = organic, 🔵 blue = plastic. |
 | 4️⃣ Field | The robot crosses the arena and avoids the obstacles the judges place. |
 | 5️⃣ Ramps and gate | The robot climbs both ramps and passes the gate once the judges open it. |
@@ -130,7 +158,7 @@ The full walkthrough (SLAM in simulation, teleop and saving maps) is in [`SIMULA
 ## 📁 Branch contents
 
 ```
-pi/                                  breakerpc/                      ros_bridge_with_imu/
+pi/                                  breakerpc/                      ros_arduino_bridge_with_imu/
 ├── assembly_description/            ├── src/                        └── ROSArduinoBridge/
 ├── diffdrive_arduino/               │   ├── assembly_description/       ├── ROSArduinoBridge.ino
 ├── diffdrive_arduino_msgs/          │   └── breakers_description/       ├── diff_controller.h
@@ -176,7 +204,7 @@ source install/setup.bash
 
 ### Arduino
 
-Open `ROSArduinoBridge/ROSArduinoBridge.ino` from the `ros_bridge_with_imu` branch in the Arduino IDE, select the Uno and upload. Keep all the files in that folder together.
+Open `ROSArduinoBridge/ROSArduinoBridge.ino` from the `ros_arduino_bridge_with_imu` branch in the Arduino IDE, select the Uno and upload. Keep all the files in that folder together.
 
 ### Network
 
